@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zaserbinomk.github.io/stock-market-hours/sitemap.xml
