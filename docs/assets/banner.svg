@@ -1,8 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Stock Market Hours">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05080e"/><stop offset="1" stop-color="#0b1626"/></linearGradient>
-<radialGradient id="r" cx="0.8" cy="0.1" r="0.9"><stop offset="0" stop-color="#f472b6" stop-opacity="0.35"/><stop offset="1" stop-color="#f472b6" stop-opacity="0"/></radialGradient></defs>
-<rect width="1280" height="320" fill="url(#g)"/><rect width="1280" height="320" fill="url(#r)"/>
-<text x="64" y="150" font-family="JetBrains Mono,Consolas,monospace" font-size="68" font-weight="800" fill="#e8eef7">Stock Market Hours</text>
-<text x="64" y="204" font-family="JetBrains Mono,Consolas,monospace" font-size="24" fill="#93a4bc">Stock market hours CLI: US pre-market, regular and after-hours sessions, holidays and local time for NYSE/Nasdaq.</text>
-<text x="64" y="268" font-family="JetBrains Mono,Consolas,monospace" font-size="20" fill="#f472b6">github.com/zaserbinomk/stock-market-hours · open-source python cli · no api key</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1020"/><stop offset="55%" stop-color="#111c3a"/><stop offset="100%" stop-color="#1a2b5e"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2f81f7"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+<rect width="1280" height="320" fill="url(#bg)"/><text x="64" y="160" font-family="Segoe UI,PingFang SC,sans-serif" font-size="60" font-weight="800" fill="#fff">rustyfiles</text>
+<text x="64" y="212" font-family="Segoe UI,PingFang SC,sans-serif" font-size="21" fill="#b9c7e6">A fast file manager for Windows and macOS that never freezes</text>
+<rect y="314" width="1280" height="6" fill="url(#accent)"/></svg>

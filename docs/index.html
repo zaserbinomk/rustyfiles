@@ -3,525 +3,283 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>stock market hours — US session clock, holidays &amp; timezones CLI</title>
-<meta name="description" content="stock market hours CLI: open-source Python tool for US pre-market, regular (09:30–16:00 ET) and after-hours sessions, NYSE/Nasdaq holiday calendar, early closes and timezone conversion for any city.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#050f1a;--panel:#0a1a2b;--panel2:#0e2237;--line:#1a3a55;--ink:#e9f5ff;--mut:#7fa2bd;--acc:#5eb8ff;--acc2:#9cd6ff;--ok:#2ee6a8;--warn:#ffb020;--off:#6b8199}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;line-height:1.6;background-image:radial-gradient(800px 480px at 85% -5%,rgba(94,184,255,.16),transparent 62%),linear-gradient(rgba(26,58,85,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(26,58,85,.22) 1px,transparent 1px);background-size:auto,56px 56px,56px 56px}
-a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:15px;letter-spacing:.02em}
-.brand .clk{width:22px;height:22px;border:2px solid var(--acc);border-radius:50%;position:relative;display:inline-block}
-.brand .clk::before,.brand .clk::after{content:"";position:absolute;left:50%;top:50%;background:var(--acc);transform-origin:0 50%}
-.brand .clk::before{width:6px;height:2px;transform:translate(-1px,-50%) rotate(0deg)}
-.brand .clk::after{width:5px;height:2px;transform:translate(-1px,-50%) rotate(-90deg)}
-.nr{display:flex;gap:10px}
-.ic{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:rgba(10,26,43,.8);color:var(--ink);cursor:pointer;transition:.2s;text-decoration:none}
-.ic:hover{border-color:var(--acc);color:var(--acc);box-shadow:0 0 22px rgba(94,184,255,.25)}
-.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:36px;align-items:center;padding:44px 0 36px}
-.badge{display:inline-flex;align-items:center;gap:9px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);background:rgba(94,184,255,.08);padding:6px 12px;border-radius:999px}
-.badge i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
-h1{font-size:clamp(44px,6.8vw,82px);line-height:1;letter-spacing:-.035em;font-weight:800;margin:20px 0 16px;text-transform:lowercase}
-h1 span{display:block;color:var(--acc);font-family:'IBM Plex Mono',monospace;font-size:.24em;letter-spacing:.08em;text-transform:uppercase;font-weight:500;margin-top:16px}
-.lede{color:#b9d3e8;font-size:17.5px;max-width:560px;margin:0 0 26px}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-block;padding:13px 22px;border-radius:11px;background:var(--acc);color:#03182b;font-weight:600;font-size:14px;text-decoration:none;transition:.2s}
-.btn:hover{background:var(--acc2)}
-.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.g:hover{border-color:var(--acc);color:var(--acc)}
-.livecard{background:linear-gradient(160deg,rgba(14,34,55,.95),rgba(10,26,43,.95));border:1px solid var(--line);border-radius:20px;padding:24px;position:relative;overflow:hidden}
-.livecard::after{content:"";position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(46,230,168,.18),transparent 70%)}
-.lc-top{display:flex;justify-content:space-between;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
-.lc-top b{color:var(--ok)}
-.lc-state{font-family:Outfit,sans-serif;font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:10px}
-.lc-state.open{color:var(--ok)}.lc-state.pre{color:var(--acc)}.lc-state.after{color:var(--warn)}.lc-state.closed{color:var(--off)}
-.lc-ny{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--acc2);margin-top:2px}
-.lc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px;border-radius:10px;overflow:hidden}
-.lc-grid div{background:var(--panel);padding:10px 12px}
-.lc-grid small{display:block;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
-.lc-grid b{font-family:'IBM Plex Mono',monospace;font-size:13.5px}
-.term{margin-top:6px;background:#030b14;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.tbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut)}
-.tbar i{width:8px;height:8px;border-radius:50%;background:#1c3a55;display:inline-block}
-.tbar span{margin-left:6px}
-pre{margin:0;padding:18px 22px;font-family:'IBM Plex Mono',monospace;font-size:12.8px;line-height:1.85;overflow-x:auto;color:#d6ecff}
-pre .p{color:var(--acc)}pre .c{color:#4c6f8c}
-section{padding:58px 0 0}
-.sh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px}
-.sh h2{font-size:clamp(26px,3.4vw,38px);margin:0;letter-spacing:-.03em;font-weight:800}
-.sh .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--acc);letter-spacing:.12em}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px 22px;transition:.22s}
-.card:hover{border-color:rgba(94,184,255,.5);transform:translateY(-3px)}
-.card .k{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--acc);letter-spacing:.1em}
-.card h3{font-size:20px;margin:10px 0 8px;font-weight:700}
-.card p{color:var(--mut);font-size:14.5px;margin:0}
-.demo{background:linear-gradient(180deg,rgba(14,34,55,.7),rgba(10,26,43,.85));border:1px solid var(--line);border-radius:20px;padding:24px}
-.dbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
-.dbar h3{margin:0;font-size:20px}
-.dbar .sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut)}
-.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--mut)}
-.controls input[type=date]{background:#061423;border:1px solid var(--line);color:var(--ink);font-family:'IBM Plex Mono',monospace;font-size:12px;padding:7px 10px;border-radius:8px;color-scheme:dark}
-.controls button{background:transparent;border:1px solid var(--line);color:var(--mut);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:7px 11px;border-radius:8px;cursor:pointer;transition:.2s}
-.controls button:hover{color:var(--ink);border-color:var(--acc)}
-.exgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.excard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 15px;transition:.2s}
-.excard.isopen{border-color:rgba(46,230,168,.55);box-shadow:0 0 0 1px rgba(46,230,168,.2) inset}
-.excard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.excard .code{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:14px;letter-spacing:.02em}
-.excard .city{font-size:12px;color:var(--mut);margin-top:1px}
-.pill{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
-.pill.open{background:rgba(46,230,168,.14);border-color:rgba(46,230,168,.5);color:var(--ok)}
-.pill.pre{background:rgba(94,184,255,.14);border-color:rgba(94,184,255,.5);color:var(--acc)}
-.pill.after{background:rgba(255,176,32,.12);border-color:rgba(255,176,32,.45);color:var(--warn)}
-.pill.holiday{background:rgba(255,95,109,.12);border-color:rgba(255,95,109,.45);color:#ff8f9a}
-.excard .clock{font-family:'IBM Plex Mono',monospace;font-size:23px;font-weight:600;letter-spacing:-.02em;margin-top:10px;line-height:1.1}
-.excard .clock small{display:block;font-size:10px;color:var(--mut);font-weight:400;letter-spacing:.04em;margin-top:2px}
-.excard .sess{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--acc2);margin-top:10px;padding-top:9px;border-top:1px solid var(--line);line-height:1.6}
-.excard .sess span{display:block;color:var(--mut);font-size:10px}
-.timeline{margin-top:20px;border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px;background:rgba(6,20,35,.65);position:relative}
-.tlhead{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin-bottom:12px}
-.tlrow{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;margin-bottom:9px}
-.tlrow .name{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--acc2)}
-.tlrow .name small{display:block;color:var(--mut);font-size:10px}
-.track{position:relative;height:22px;background:#07182a;border:1px solid #153049;border-radius:6px;overflow:hidden}
-.track .seg{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#2a7fc4,var(--acc));opacity:.85}
-.track .seg.us{background:linear-gradient(90deg,#179e78,var(--ok))}
-.track .nowline{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.85}
-.ticks{display:grid;grid-template-columns:120px 1fr;gap:12px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--mut)}
-.ticks .lab{position:relative;height:16px}
-.ticks .lab span{position:absolute;transform:translateX(-50%)}
-.ticks .lab span:first-child{transform:none}
-.ticks .lab span:last-child{transform:translateX(-100%)}
-.holwrap{margin-top:20px;display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
-.holbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 12px}
-.holbox h4{margin:0 0 4px;font-size:16px;font-weight:700}
-.holbox .sub{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--mut);margin-bottom:12px}
-.holitem{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:7px 0;border-bottom:1px solid rgba(26,58,85,.55)}
-.holitem:last-child{border-bottom:0}
-.holitem .d{color:var(--acc2)}
-.holitem .tag{font-size:9.5px;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
-.holitem.sel .n{color:var(--ok);font-weight:600}
-.early{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut);line-height:1.9}
-.early b{color:var(--warn)}
-.dfoot{margin-top:16px;padding-top:13px;border-top:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--mut);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.markets p{color:#b9d3e8;font-size:16px;max-width:860px;margin:0}
-.mchips{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
-.mchips span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;border:1px solid var(--line);border-radius:99px;padding:8px 13px;background:var(--panel)}
-.faq details{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:10px;padding:16px 20px}
-.faq summary{cursor:pointer;list-style:none;font-weight:700;font-size:17px;display:flex;justify-content:space-between;gap:16px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--acc);font-family:'IBM Plex Mono',monospace;font-size:18px}
-.faq details[open] summary::after{content:"–"}
-.faq p{color:var(--mut);font-size:15px;margin:10px 0 0;max-width:820px}
-footer{padding:38px 0 46px;display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:13px}
-footer code{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--acc)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--acc);color:#03182b;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;padding:10px 18px;border-radius:11px;opacity:0;pointer-events:none;transition:.25s;z-index:99}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:980px){.hero{grid-template-columns:1fr}.exgrid{grid-template-columns:repeat(2,1fr)}.holwrap{grid-template-columns:1fr}.cards{grid-template-columns:1fr}}
-@media(max-width:560px){.exgrid{grid-template-columns:1fr}.tlrow{grid-template-columns:82px 1fr}.ticks{grid-template-columns:82px 1fr}}
-</style>
-<link rel="canonical" href="https://zaserbinomk.github.io/stock-market-hours/">
+<title>rustyfiles — fast file manager for Windows and macOS that never freezes</title>
+<meta name="description" content="rustyfiles is a fast file manager for Windows and macOS that never freezes: async Rust architecture, tabs, dual panes and archive support.">
+<link rel="canonical" href="https://zaserbinomk.github.io/rustyfiles/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
-<meta property="og:title" content="stock market hours — US session clock, holidays &amp; timezones CLI">
-<meta property="og:description" content="stock market hours CLI: open-source Python tool for US pre-market, regular (09:30–16:00 ET) and after-hours sessions, NYSE/Nasdaq holiday calendar, early closes and timezone conversion for any city.">
-<meta property="og:url" content="https://zaserbinomk.github.io/stock-market-hours/">
+<meta property="og:title" content="rustyfiles — the file manager that never freezes">
+<meta property="og:description" content="Async Rust architecture, tabs, dual panes, archives. Fast on Windows and macOS.">
+<meta property="og:url" content="https://zaserbinomk.github.io/rustyfiles/">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Stock Market Hours", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "url": "https://zaserbinomk.github.io/stock-market-hours/", "description": "stock market hours CLI: open-source Python tool for US pre-market, regular (09:30–16:00 ET) and after-hours sessions, NYSE/Nasdaq holiday calendar, early closes and timezone conversion for any city.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "keywords": "stock market hours, nasdaq, s&p 500, dow jones, hang seng index"}</script>
+<meta name="twitter:title" content="rustyfiles — async file manager">
+<meta name="twitter:description" content="Dual panes, tabs, archives, Rust.">
+<meta name="theme-color" content="#0b0e12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"rustyfiles","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows, macOS","description":"rustyfiles — a fast file manager for Windows and macOS that never freezes, with async Rust architecture, tabs, dual panes and archive support.","keywords":"rustyfiles","url":"https://zaserbinomk.github.io/rustyfiles/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"softwareVersion":"v3.3.0","license":"https://opensource.org/licenses/MIT"}
+</script>
+<style>
+:root{
+  --bg:#0b0e12; --panel:#12171e; --panel2:#171e27; --line:#26303c;
+  --acc:#ff8a3d; --acc2:#ffc26b; --ok:#4ade80; --text:#eef3f9; --muted:#8b9aad;
+  --sans:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;
+  background-image:radial-gradient(800px 460px at 20% -8%,rgba(255,138,61,.16),transparent 60%);}
+a{color:inherit}
+.pills{position:fixed;top:12px;right:16px;z-index:9999;display:flex;gap:8px;font-family:-apple-system,Segoe UI,sans-serif}
+.pills a{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;color:#fff;font-size:12px;font-weight:700;text-decoration:none}
+.pills .grp{background:#26A5E4}
+.pills .chn{background:#0ea5e9}
+.social{position:fixed;top:52px;right:16px;z-index:9999;display:flex;gap:8px}
+.social a,.social button{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--acc2);cursor:pointer}
+.social svg{display:block}
+nav.top{position:sticky;top:0;z-index:50;background:rgba(11,14,18,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav.top .in{max-width:1120px;margin:0 auto;padding:0 22px;height:58px;display:flex;align-items:center;gap:20px}
+nav.top b{letter-spacing:-.01em}
+nav.top a{text-decoration:none;font-size:13px;color:var(--muted)}
+nav.top a:hover{color:var(--acc)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+/* hero: centered with dual-pane behind text */
+header.hero{padding:64px 0 20px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);border:1px solid var(--line);background:rgba(255,138,61,.07);padding:5px 12px;border-radius:8px}
+h1{font-size:clamp(44px,7.6vw,92px);line-height:1;letter-spacing:-.04em;margin:18px 0 10px;font-weight:700}
+h1 em{font-style:normal;color:var(--acc)}
+.sub{color:var(--muted);font-size:18px;max-width:60ch;margin:0 auto 12px}
+.fire{font-family:var(--mono);font-size:12.5px;color:var(--acc2);margin:0 0 24px}
+.cta{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;font-size:13.5px;text-decoration:none;cursor:pointer}
+.btn-p{background:var(--acc);border-color:var(--acc);color:#1c0d02}
+.term{max-width:560px;margin:0 auto;border:1px solid var(--line);border-radius:12px;background:#070a0e;overflow:hidden;text-align:left}
+.term .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 13px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.copy-btn{background:none;border:1px solid var(--line);border-radius:6px;color:var(--acc2);font-family:var(--mono);font-size:10.5px;padding:3px 9px;cursor:pointer}
+.term pre{margin:0;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.85;color:#eaf2fb;overflow-x:auto}
+.term .p{color:var(--acc)}
+section{padding:44px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.03em;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 22px}
+/* cards: three columns with top border numbered */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-top:2px solid var(--acc);border-radius:10px;background:var(--panel);padding:18px 18px 20px}
+.card .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);margin-bottom:8px}
+.card h3{margin:0 0 5px;font-size:15.5px}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+/* demo: dual pane */
+.dual{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.dual-top{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+.dual-top .tab{font-family:var(--mono);font-size:11px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.dual-top .tab.on{color:var(--acc2);border-color:var(--acc);background:rgba(255,138,61,.1)}
+.dual-top .sp{flex:1}
+.panes{display:grid;grid-template-columns:1fr 4px 1fr;min-height:290px}
+@media(max-width:820px){.panes{grid-template-columns:1fr}}
+.divider{background:var(--line)}
+.pane{display:flex;flex-direction:column}
+.pane .ph{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.pane .ph b{color:var(--acc2);font-weight:500}
+.pane .list{flex:1;padding:8px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:7px;cursor:pointer;font-family:var(--mono);font-size:12.5px;color:#dbe6f2}
+.row:hover,.row.sel{background:rgba(255,138,61,.1)}
+.row .nm{display:flex;gap:8px;align-items:center}
+.row .sz{color:var(--muted);font-size:11px}
+.pane .ft{padding:8px 12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.queue{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px}
+.queue .t{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.queue .t b{color:var(--ok)}
+.queue .job{font-family:var(--mono);font-size:11.5px;color:#d9e5f2;padding:4px 0;border-bottom:1px dashed rgba(38,48,60,.8)}
+.queue .bar{height:7px;border-radius:4px;background:#1a222c;overflow:hidden;margin-top:8px}
+.queue .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s}
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:13px 16px;margin-bottom:9px}
+details summary{cursor:pointer;font-weight:700;font-size:14.5px}
+details p{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+#community{border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#1a222c,#0b0e12);padding:30px 24px;text-align:center;margin:30px 0 20px}
+#community .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+footer{text-align:center;padding:18px 0 40px;color:var(--muted);font-family:var(--mono);font-size:11.5px}
+footer a{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1d2530;border:1px solid var(--acc);color:#ffeedb;padding:8px 15px;border-radius:8px;font-family:var(--mono);font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:99999}
+.toast.show{opacity:1}
+</style>
 </head>
 <body>
-<div class="wrap" id="top">
-  <nav>
-    <a class="brand" href="#top"><span class="clk"></span>stock market hours · now</a>
-    <div class="nr">
-      <a class="ic" href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M21.94 3.3c.3-.1.6.2.5.5l-3.2 15.1c-.1.5-.6.7-1 .4l-4.6-3.4-2.4 2.3c-.3.3-.8.1-.8-.3v-4.3l8.9-8.1c.2-.2 0-.5-.3-.3l-10.9 6.8-4.3-1.4c-.7-.2-.7-.9 0-1.2L21.94 3.3z"/></svg>
-      </a>
-      <button class="ic" id="discordBtn" type="button" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee (click to copy)">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><title>Discord: yyexee (click to copy)</title><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.3 18.3 0 0 0-5.48 0c-.17-.39-.41-.87-.63-1.25a.08.08 0 0 0-.08-.04c-1.71.3-3.35.81-4.89 1.52a.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06c0 .02.01.04.03.05a19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11c-.65-.25-1.27-.55-1.87-.9a.08.08 0 0 1 0-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6.01-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.09-2.16-2.42 0-1.34.96-2.43 2.16-2.43 1.21 0 2.18 1.1 2.16 2.43 0 1.33-.95 2.42-2.16 2.42z"/></svg>
-      </button>
+<div class="pills">
+  <a class="grp" href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer" aria-label="Telegram group DHSpojia">Group DHSpojia</a>
+  <a class="chn" href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer" aria-label="Telegram channel YYshentou">Channel YYshentou</a>
+</div>
+<div class="social">
+  <a href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a>
+  <button type="button" class="discord" data-copy="yyexee" title="Discord: yyexee (click to copy)" aria-label="Copy Discord username yyexee"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.3 18.3 0 0 0-5.5 0c-.16-.39-.4-.87-.61-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29c.05.04.05.11-.01.13-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.56-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg></button>
+</div>
+
+<nav class="top"><div class="in">
+  <b>rustyfiles</b>
+  <a href="#what">What it does</a><a href="#demo">Dual pane demo</a><a href="#faq">FAQ</a><a href="#community">Community</a>
+</div></nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="badge">⬢ async Rust · Windows + macOS</div>
+    <h1><em>rustyfiles</em> — never freezes</h1>
+    <p class="sub">rustyfiles is a fast file manager for Windows and macOS that never freezes: an async Rust architecture, tabs, dual panes and archives.</p>
+    <p class="fire">🔥 The strongest rustyfiles — self-tested pass · always-latest releases + free beta channel</p>
+    <div class="cta">
+      <a class="btn btn-p" href="#demo">Try the dual pane</a>
+      <a class="btn" href="https://github.com/zaserbinomk/rustyfiles" target="_blank" rel="noopener">Source on GitHub</a>
     </div>
-  </nav>
-
-  <section class="hero">
-    <div>
-      <span class="badge"><i></i>NYSE · Nasdaq · global exchanges · timezone aware</span>
-      <h1>stock market hours<span>session clock · holidays · early closes</span></h1>
-      <p class="lede">Know whether the tape is open before you look. This CLI reports the US session state (pre-market, regular, after-hours, closed), counts down to the next bell, tracks the NYSE/Nasdaq holiday calendar and converts exchange time for any city.</p>
-      <div class="cta"><a class="btn" href="#demo">Open the session board</a><a class="btn g" href="#quickstart">Quick start</a></div>
+    <div class="term">
+      <div class="bar"><span>bash — rustyfiles quick start</span><button class="copy-btn" data-copy="git clone https://github.com/zaserbinomk/rustyfiles&#10;cd rustyfiles&#10;python -m rustyfiles">Copy</button></div>
+      <pre><span class="p">$</span> git clone https://github.com/zaserbinomk/rustyfiles
+<span class="p">$</span> cd rustyfiles
+<span class="p">$</span> python -m rustyfiles</pre>
     </div>
-    <aside class="livecard" aria-label="Live US market status">
-      <div class="lc-top"><span>US MARKET · LIVE</span><b>● ET</b></div>
-      <div class="lc-state" id="lcState">—</div>
-      <div class="lc-ny" id="lcNy">New York —:—:—</div>
-      <div class="lc-grid">
-        <div><small>Regular session</small><b>09:30–16:00 ET</b></div>
-        <div><small>Next bell</small><b id="lcNext">—</b></div>
-        <div><small>Today</small><b id="lcDate">—</b></div>
-      </div>
-    </aside>
-  </section>
+  </header>
 
-  <div class="term" id="quickstart">
-    <div class="tbar"><i></i><i></i><i></i><span>bash — stock-market-hours</span></div>
-<pre><span class="c"># clone, install, print the current session</span>
-git clone https://github.com/zaserbinomk/stock-market-hours
-cd stock-market-hours
-pip install -r requirements.txt
-
-<span class="p">$</span> python -m stock_market_hours now
-<span class="c">US market: OPEN (09:30-16:00 ET) | next close in 3h 12m | NY 11:48 | page: 1</span></pre>
-  </div>
-
-  <section>
-    <div class="sh"><h2>What it does</h2><span class="n">01 / CLOCK</span></div>
+  <section id="what">
+    <h2>What it does</h2>
+    <p class="lead">A two-pane file manager built around the async Rust architecture that keeps the UI moving.</p>
     <div class="cards">
-      <div class="card"><div class="k">[ STATE ]</div><h3>US session state</h3><p>Pre-market (04:00–09:30 ET), regular (09:30–16:00 ET), after-hours (16:00–20:00 ET) or closed — printed with the next bell countdown.</p></div>
-      <div class="card"><div class="k">[ CALENDAR ]</div><h3>NYSE &amp; Nasdaq holidays</h3><p>The bundled holiday list drives closed days and early closes, so a weekday morning never fools your script.</p></div>
-      <div class="card"><div class="k">[ TIMEZONE ]</div><h3>Any-city conversion</h3><p>Convert exchange time to your local clock, or compare New York with Hong Kong, Tokyo and London in one view.</p></div>
+      <div class="card"><div class="k">async</div><h3>Never freezes</h3><p>Directory scans run off the UI thread, so long listings never block the window.</p></div>
+      <div class="card"><div class="k">layout</div><h3>Dual panes</h3><p>Two folders side by side, with tabs for the ones you keep coming back to.</p></div>
+      <div class="card"><div class="k">archives</div><h3>Archives</h3><p>Open zip archives as folders and copy out of them like directories.</p></div>
+      <div class="card"><div class="k">platforms</div><h3>Windows &amp; macOS</h3><p>The same fast core on both desktop platforms.</p></div>
     </div>
   </section>
 
   <section id="demo">
-    <div class="sh"><h2>World session board · live demo</h2><span class="n">02 / READS data/stock-market-hours.csv</span></div>
-    <div class="demo">
-      <div class="dbar">
-        <div><h3>Exchange sessions</h3><div class="sub">Hours parsed from the CSV · clocks tick live via your browser’s timezone data</div></div>
-        <div class="controls">
-          <label for="datePick">Date</label>
-          <input id="datePick" type="date">
-          <button id="todayBtn" type="button">Today</button>
+    <h2>Live demo — two panes, a real transfer queue</h2>
+    <p class="lead">Pick a file on the left, press <strong>Copy →</strong>, and watch the queue. Click a folder name to open it.</p>
+    <div class="dual">
+      <div class="dual-top">
+        <span class="tab on">C:\Users\you</span><span class="tab">D:\Projects</span>
+        <span class="sp"></span>
+        <button class="btn btn-p" id="copyBtn" style="padding:7px 13px">Copy →</button>
+        <button class="btn" id="resetBtn" style="padding:7px 13px">Reset</button>
+      </div>
+      <div class="panes">
+        <div class="pane">
+          <div class="ph"><b id="lpath">C:\Users\you\Documents</b><span>left pane</span></div>
+          <div class="list" id="left"></div>
+          <div class="ft" id="lft">0 items</div>
+        </div>
+        <div class="divider"></div>
+        <div class="pane">
+          <div class="ph"><b id="rpath">D:\Projects\backup</b><span>right pane</span></div>
+          <div class="list" id="right"></div>
+          <div class="ft" id="rft">0 items</div>
         </div>
       </div>
-      <div class="exgrid" id="exgrid"></div>
-      <div class="timeline">
-        <div class="tlhead"><span>24h session map · your local time</span><span id="tlDate">—</span></div>
-        <div id="tlrows"></div>
-        <div class="ticks"><div></div><div class="lab" id="ticklab"></div></div>
-      </div>
-      <div class="holwrap">
-        <div class="holbox">
-          <h4>NYSE / Nasdaq holiday calendar</h4>
-          <div class="sub" id="holSub">Computed in-browser for the selected year (observed-date rules applied)</div>
-          <div id="hollist"></div>
-        </div>
-        <div class="holbox">
-          <h4>Early closes &amp; schedule notes</h4>
-          <div class="sub">Regular session 09:30–16:00 ET unless noted</div>
-          <div class="early" id="earlybox"></div>
-        </div>
-      </div>
-      <div class="dfoot"><span>Source: data/stock-market-hours.csv (open / close hours per exchange)</span><span>US holidays computed with standard NYSE observation rules</span></div>
+    </div>
+    <div class="queue">
+      <div class="t"><span>Transfer queue · <b id="qstat">idle</b></span><span id="qcount">0 jobs</span></div>
+      <div id="jobs"></div>
+      <div class="bar"><i id="qbar"></i></div>
     </div>
   </section>
 
-  <section class="markets">
-    <div class="sh"><h2>Markets &amp; indices</h2><span class="n">03 / GLOBE</span></div>
-    <p>Covers NYSE and <strong>Nasdaq</strong> trading hours (and early closes) in US Eastern time, alongside the <strong>S&amp;P 500</strong> and <strong>Dow Jones Industrial Average</strong> session. Also reports local market hours for the <strong>Hang Seng Index</strong> (Hong Kong), Nikkei 225 (Tokyo) and FTSE 100 (London).</p>
-    <div class="mchips"><span>NYSE</span><span>Nasdaq</span><span>S&amp;P 500</span><span>Dow Jones Industrial Average</span><span>Hang Seng Index · HKEX</span><span>Nikkei 225 · TSE</span><span>FTSE 100 · LSE</span></div>
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details open><summary>What is rustyfiles?</summary><p>rustyfiles is a fast file manager for Windows and macOS that never freezes, with async Rust architecture, tabs, dual panes and archives.</p></details>
+    <details><summary>Why does it not freeze?</summary><p>All filesystem work is async — directory listing, copy and archive reads never block the UI thread.</p></details>
+    <details><summary>Does it copy between panes?</summary><p>Yes. Select in one pane, copy/move into the other; long jobs stay in a queue you can watch.</p></details>
+    <details><summary>Is there a beta channel?</summary><p>Yes, free in the Telegram group; releases stay current.</p></details>
   </section>
 
-  <section class="faq">
-    <div class="sh"><h2>FAQ</h2><span class="n">04 / ANSWERS</span></div>
-    <details open><summary>What are US stock market hours?</summary><p>Regular session 09:30–16:00 ET; pre-market 04:00–09:30 ET and after-hours 16:00–20:00 ET. The live board above computes the current state from the Eastern-time clock.</p></details>
-    <details><summary>Are holidays included?</summary><p>Yes — the CLI uses a bundled NYSE/Nasdaq holiday list. The demo computes the same calendar rules in your browser for the selected year, including observed dates for weekend holidays and early closes.</p></details>
-    <details><summary>How are the exchange hours stored in the CSV?</summary><p>Each row carries the exchange code, city, opening hour and closing hour as decimal hours in local time. NYSE and Nasdaq are 9.5 → 16.0 (09:30–16:00), HKEX 9.5 → 16.0, TSE 9.0 → 15.0, LSE 8.0 → 16.5 (08:00–16:30), XETRA 9.0 → 17.5 (09:00–17:30), TSX 9.5 → 16.0, ASX 10.0 → 16.0, SGX 9.0 → 17.0 and KRX 9.0 → 15.5.</p></details>
-    <details><summary>Is this investment advice?</summary><p>No. Educational use only.</p></details>
-  </section>
-
-  <footer><span>Educational use only. Not investment advice.</span><code>python -m stock_market_hours now</code></footer>
+  <div id="community">
+    <h2>Community</h2>
+    <p class="lead" style="margin:0">Bug reports, feature requests, beta builds.</p>
+    <div class="links">
+      <a class="btn btn-p" href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer">Group DHSpojia</a>
+      <a class="btn" href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer">Channel YYshentou</a>
+      <a class="btn" href="https://t.me/yyexe" target="_blank" rel="noopener">Telegram @yyexe</a>
+    </div>
+  </div>
+  <footer>
+    <a href="https://zaserbinomk.github.io/rustyfiles/">zaserbinomk.github.io/rustyfiles</a> · MIT · Educational use only.
+  </footer>
 </div>
-<div id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast">Copied</div>
+
 <script>
 (function(){
-  var exchanges=[
-    {code:"NYSE",city:"New York",open:9.5,close:16.0,tz:"America/New_York",us:true},
-    {code:"NASDAQ",city:"New York",open:9.5,close:16.0,tz:"America/New_York",us:true},
-    {code:"HKEX",city:"Hong Kong",open:9.5,close:16.0,tz:"Asia/Hong_Kong",us:false},
-    {code:"TSE",city:"Tokyo",open:9.0,close:15.0,tz:"Asia/Tokyo",us:false},
-    {code:"LSE",city:"London",open:8.0,close:16.5,tz:"Europe/London",us:false},
-    {code:"XETRA",city:"Xetra",open:9.0,close:17.5,tz:"Europe/Berlin",us:false},
-    {code:"TSX",city:"Toronto",open:9.5,close:16.0,tz:"America/Toronto",us:false},
-    {code:"ASX",city:"Sydney",open:10.0,close:16.0,tz:"Australia/Sydney",us:false},
-    {code:"SGX",city:"Singapore",open:9.0,close:17.0,tz:"Asia/Singapore",us:false},
-    {code:"KRX",city:"Seoul",open:9.0,close:15.5,tz:"Asia/Seoul",us:false}
-  ];
-  function pad(n){var s=String(parseInt(n,10));return (s.length<2?"0":"")+s;}
-  function fmtHM(h){var hh=Math.floor(h),mm=Math.round((h-hh)*60);return pad(hh)+":"+pad(mm);}
-  function tzParts(date,tz){
-    var fmt=new Intl.DateTimeFormat("en-US",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",weekday:"short",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
-    var o={};fmt.formatToParts(date).forEach(function(p){o[p.type]=p.value;});
-    if(o.hour==="24")o.hour="00";
-    return o;
+  var toast=document.getElementById('toast');
+  function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove('show')},1500);}
+  function copy(v,label){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(function(){say(label||'Copied');},fb);}else{fb();}
+    function fb(){var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);say(label||'Copied');}
   }
-  function offsetMs(date,tz){
-    var p=tzParts(date,tz);
-    var asUTC=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute,+p.second);
-    return asUTC-date.getTime();
-  }
-  function zonedToUtc(y,m,d,h,min,tz){
-    var guess=Date.UTC(y,m-1,d,h,min,0);
-    var off=offsetMs(new Date(guess),tz);
-    var utc=guess-off;
-    var off2=offsetMs(new Date(utc),tz);
-    if(off2!==off)utc=guess-off2;
-    return new Date(utc);
-  }
-  function ymdOf(p){return p.year+"-"+p.month+"-"+p.day;}
-  function weekdayIdx(short){return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(short);}
-  // ---------- US holiday rules ----------
-  function nthWeekday(y,m,wd,n){var first=new Date(Date.UTC(y,m-1,1)).getUTCDay();return 1+((wd-first+7)%7)+(n-1)*7;}
-  function lastWeekday(y,m,wd){var last=new Date(Date.UTC(y,m,0)).getUTCDate();var wdLast=new Date(Date.UTC(y,m-1,last)).getUTCDay();return last-((wdLast-wd+7)%7);}
-  function easter(y){
-    var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),month=Math.floor((h+l-7*m+114)/31),day=((h+l-7*m+114)%31)+1;
-    return {m:month,d:day};
-  }
-  function addDays(y,m,d,delta){var dt=new Date(Date.UTC(y,m-1,d+delta));return {y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};}
-  function observe(y,m,d,skipSatShift){
-    var dt=new Date(Date.UTC(y,m-1,d));var wd=dt.getUTCDay();
-    if(wd===6){if(skipSatShift)return null;return addDays(y,m,d,-1);}
-    if(wd===0)return addDays(y,m,d,1);
-    return {y:y,m:m,d:d};
-  }
-  function usHolidays(y){
-    var list=[];
-    function push(name,ymd,note){
-      if(!ymd)return;
-      var mk=ymd.y+"-"+pad(ymd.m)+"-"+pad(ymd.d);
-      list.push({name:name,ymd:mk,y:ymd.y,m:ymd.m,d:ymd.d,note:note||""});
-    }
-    push("New Year's Day",observe(y,1,1,true));
-    push("Martin Luther King Jr. Day",{y:y,m:1,d:nthWeekday(y,1,1,3)});
-    push("Washington's Birthday",{y:y,m:2,d:nthWeekday(y,2,1,3)});
-    var e=easter(y);push("Good Friday",addDays(y,e.m,e.d,-2));
-    push("Memorial Day",{y:y,m:5,d:lastWeekday(y,5,1)});
-    push("Juneteenth National Independence Day",observe(y,6,19,false));
-    push("Independence Day",observe(y,7,4,false));
-    push("Labor Day",{y:y,m:9,d:nthWeekday(y,9,1,1)});
-    push("Thanksgiving Day",{y:y,m:11,d:nthWeekday(y,11,4,4)});
-    push("Christmas Day",observe(y,12,25,false));
-    list.sort(function(a,b){return a.ymd<b.ymd?-1:1;});
-    return list;
-  }
-  function earlyCloses(y,holSet){
-    var list=[];
-    var tg=addDays(y,11,nthWeekday(y,11,4,4),1); // day after Thanksgiving
-    var tgy=tg.y+"-"+pad(tg.m)+"-"+pad(tg.d);
-    if(!holSet[tgy])list.push({ymd:tgy,name:"Day after Thanksgiving",close:"13:00 ET"});
-    var ce={y:y,m:12,d:24},cey=ce.y+"-"+pad(ce.m)+"-"+pad(ce.d);
-    var cw=new Date(Date.UTC(ce.y,ce.m-1,ce.d)).getUTCDay();
-    if(cw>=1&&cw<=5&&!holSet[cey])list.push({ymd:cey,name:"Christmas Eve",close:"13:00 ET"});
-    var j3={y:y,m:7,d:3},j3y=j3.y+"-"+pad(j3.m)+"-"+pad(j3.d);
-    var jw=new Date(Date.UTC(j3.y,j3.m-1,j3.d)).getUTCDay();
-    if(jw>=1&&jw<=5&&!holSet[j3y])list.push({ymd:j3y,name:"July 3",close:"13:00 ET"});
-    list.sort(function(a,b){return a.ymd<b.ymd?-1:1;});
-    return list;
-  }
-  // ---------- state ----------
-  var dateInput=document.getElementById("datePick");
-  function localYmd(dt){return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());}
-  var now=new Date();
-  dateInput.value=localYmd(now);
-  function selectedYmd(){var v=dateInput.value||localYmd(new Date());var a=v.split("-");return {y:+a[0],m:+a[1],d:+a[2],ymd:v};}
-  function statusFor(ex,sel,nowDate){
-    var localNoon=zonedToUtc(sel.y,sel.m,sel.d,12,0,ex.tz);
-    var p=tzParts(localNoon,ex.tz);
-    var wd=weekdayIdx(p.weekday);
-    var exYmd=ymdOf(p);
-    if(wd===0||wd===6)return {state:"closed",label:"Weekend",cls:"closed",isOpen:false};
-    if(ex.us){
-      var hs=usHolidays(+p.year), holMap={};
-      hs.forEach(function(h){holMap[h.ymd]=h.name;});
-      if(holMap[exYmd])return {state:"holiday",label:"Holiday",cls:"holiday",isOpen:false,holiday:holMap[exYmd]};
-    }
-    var nowP=tzParts(nowDate,ex.tz);
-    var isToday=ymdOf(nowP)===exYmd;
-    if(!isToday)return {state:"scheduled",label:"Scheduled",cls:"",isOpen:false};
-    var mins=+nowP.hour*60+ +nowP.minute;
-    var openM=ex.open*60;
-    var closeM=ex.close*60;
-    if(ex.us){
-      var hs2=usHolidays(+nowP.year),holMap2={},earlySet={};
-      hs2.forEach(function(h){holMap2[h.ymd]=h.name;});
-      earlyCloses(+nowP.year,holMap2).forEach(function(e){earlySet[e.ymd]=true;});
-      if(earlySet[ymdOf(nowP)])closeM=13*60;
-    }
-    if(mins>=openM&&mins<closeM)return {state:"open",label:"Open",cls:"open",isOpen:true};
-    if(ex.us&&mins>=240&&mins<openM)return {state:"pre",label:"Pre-market",cls:"pre",isOpen:false};
-    if(ex.us&&mins>=closeM&&mins<1200)return {state:"after",label:"After-hours",cls:"after",isOpen:false};
-    return {state:"closed",label:"Closed",cls:"closed",isOpen:false};
-  }
-  function nextTradingDay(dt){
-    for(var i=0;i<14;i++){
-      dt=addDays(dt.getUTCFullYear(),dt.getUTCMonth()+1,dt.getUTCDate(),1);
-      var wd=dt.getUTCDay();
-      if(wd===0||wd===6)continue;
-      var hs=usHolidays(dt.getUTCFullYear()),ymd=dt.getUTCFullYear()+"-"+pad(dt.getUTCMonth()+1)+"-"+pad(dt.getUTCDate());
-      if(hs.some(function(h){return h.ymd===ymd;}))continue;
-      return dt;
-    }
-    return dt;
-  }
-  function fmtDiff(ms){
-    var totalMin=Math.max(0,Math.round(ms/60000));
-    var h=Math.floor(totalMin/60),m=totalMin%60;
-    return (h>0?h+"h ":"")+m+"m";
-  }
-  function usLiveState(nowDate){
-    var p=tzParts(nowDate,"America/New_York");
-    var y=+p.year,m=+p.month,d=+p.day;
-    var wd=weekdayIdx(p.weekday);
-    var hs=usHolidays(y),holMap={},earlySet={};
-    hs.forEach(function(h){holMap[h.ymd]=h.name;});
-    earlyCloses(y,holMap).forEach(function(e){earlySet[e.ymd]=true;});
-    var ymd=ymdOf(p);
-    var mins=+p.hour*60+ +p.minute;
-    var openM=570,closeM=earlySet[ymd]?780:960;
-    var state,label,cls,nextTxt;
-    if(wd===0||wd===6){state="closed";label="CLOSED";cls="closed";}
-    else if(holMap[ymd]){state="holiday";label="HOLIDAY";cls="closed";}
-    else if(mins>=openM&&mins<closeM){state="open";label="OPEN";cls="open";}
-    else if(mins>=240&&mins<openM){state="pre";label="PRE-MARKET";cls="pre";}
-    else if(mins>=closeM&&mins<1200){state="after";label="AFTER-HOURS";cls="after";}
-    else {state="closed";label="CLOSED";cls="closed";}
-    // next bell
-    var openToday=zonedToUtc(y,m,d,9,30,"America/New_York");
-    var closeToday=zonedToUtc(y,m,d,Math.floor(closeM/60),closeM%60,"America/New_York");
-    if(state==="open"){nextTxt="closes in "+fmtDiff(closeToday-nowDate);}
-    else if(state==="pre"){nextTxt="opens in "+fmtDiff(openToday-nowDate);}
-    else if(state==="after"||(state==="closed"&&mins>=closeM&&wd>=1&&wd<=5&&!holMap[ymd])){
-      var nd=nextTradingDay(new Date(Date.UTC(y,m-1,d)));
-      var nOpen=zonedToUtc(nd.getUTCFullYear(),nd.getUTCMonth()+1,nd.getUTCDate(),9,30,"America/New_York");
-      nextTxt="opens in "+fmtDiff(nOpen-nowDate);
-    } else {
-      var todayUtc=new Date(Date.UTC(y,m-1,d));
-      var isHolidayToday=!!holMap[ymd];
-      var base=(wd>=1&&wd<=5&&mins<openM&&!isHolidayToday)?todayUtc:nextTradingDay(todayUtc);
-      if(wd>=1&&wd<=5&&mins<openM&&!isHolidayToday){
-        var openTodayUtc=zonedToUtc(y,m,d,9,30,"America/New_York");
-        nextTxt="opens in "+fmtDiff(openTodayUtc-nowDate);
-      }else{
-        var nOpen2=zonedToUtc(base.getUTCFullYear(),base.getUTCMonth()+1,base.getUTCDate(),9,30,"America/New_York");
-        nextTxt="opens in "+fmtDiff(nOpen2-nowDate);
-      }
-    }
-    return {p:p,label:label,cls:cls,nextTxt:nextTxt,early:!!earlySet[ymd]};
-  }
-  // ---------- hero ----------
-  function tickHero(){
-    var nowDate=new Date();
-    var s=usLiveState(nowDate);
-    document.getElementById("lcState").textContent=s.label+(s.early?" · EARLY CLOSE":"");
-    document.getElementById("lcState").className="lc-state "+s.cls;
-    document.getElementById("lcNy").textContent="New York "+pad(s.p.hour)+":"+pad(s.p.minute)+":"+pad(s.p.second)+" ET";
-    document.getElementById("lcNext").textContent=s.nextTxt;
-    document.getElementById("lcDate").textContent=s.p.weekday+" "+s.p.month+"/"+s.p.day;
-  }
-  // ---------- cards ----------
-  function renderCards(){
-    var sel=selectedYmd(), nowDate=new Date();
-    var wrap=document.getElementById("exgrid");
-    wrap.innerHTML=exchanges.map(function(ex,i){
-      var p=tzParts(nowDate,ex.tz);
-      var st=statusFor(ex,sel,nowDate);
-      var openUtc=zonedToUtc(sel.y,sel.m,sel.d,Math.floor(ex.open),(ex.open%1)*60,ex.tz);
-      var closeUtc=zonedToUtc(sel.y,sel.m,sel.d,Math.floor(ex.close),(ex.close%1)*60,ex.tz);
-      var localOpen=fmtHM(openUtc.getHours()+openUtc.getMinutes()/60),localClose=fmtHM(closeUtc.getHours()+closeUtc.getMinutes()/60);
-      return '<div class="excard'+(st.isOpen?" isopen":"")+'" data-i="'+i+'">'+
-        '<div class="top"><div><div class="code">'+ex.code+'</div><div class="city">'+ex.city+'</div></div><span class="pill '+st.cls+'">'+st.label+'</span></div>'+
-        '<div class="clock" data-clock="'+i+'">'+pad(p.hour)+':'+pad(p.minute)+':'+pad(p.second)+'<small>local time · '+ex.tz.split("/")[1].replace("_"," ")+'</small></div>'+
-        '<div class="sess">'+fmtHM(ex.open)+'–'+fmtHM(ex.close)+' local'+
-          '<span>'+localOpen+'–'+localClose+' your time</span>'+
-          (st.holiday?'<span style="color:#ff8f9a">'+st.holiday+'</span>':'')+
-        '</div>'+
-      '</div>';
-    }).join("");
-  }
-  function tickCards(){
-    var nowDate=new Date();
-    document.querySelectorAll("[data-clock]").forEach(function(el){
-      var i=+el.getAttribute("data-clock");var p=tzParts(nowDate,exchanges[i].tz);
-      var small=el.querySelector("small");
-      el.childNodes[0].nodeValue=pad(p.hour)+":"+pad(p.minute)+":"+pad(p.second);
-      if(small)small.textContent="local time · "+exchanges[i].tz.split("/")[1].replace("_"," ");
-    });
-  }
-  // ---------- timeline ----------
-  function renderTimeline(){
-    var sel=selectedYmd();
-    var rowsEl=document.getElementById("tlrows");
-    var nowDate=new Date();
-    var isToday=localYmd(nowDate)===sel.ymd;
-    var nowMin=nowDate.getHours()*60+nowDate.getMinutes();
-    rowsEl.innerHTML=exchanges.map(function(ex){
-      var openUtc=zonedToUtc(sel.y,sel.m,sel.d,Math.floor(ex.open),(ex.open%1)*60,ex.tz);
-      var closeUtc=zonedToUtc(sel.y,sel.m,sel.d,Math.floor(ex.close),(ex.close%1)*60,ex.tz);
-      var s=openUtc.getHours()*60+openUtc.getMinutes(),dur=Math.round((closeUtc-openUtc)/60000);
-      var segs="";
-      if(s+dur<=1440){
-        segs='<span class="seg'+(ex.us?" us":"")+'" style="left:'+(s/1440*100).toFixed(2)+'%;width:'+(dur/1440*100).toFixed(2)+'%"></span>';
-      }else{
-        var first=1440-s,second=dur-first;
-        segs='<span class="seg'+(ex.us?" us":"")+'" style="left:'+(s/1440*100).toFixed(2)+'%;width:'+(first/1440*100).toFixed(2)+'%"></span>'+
-             '<span class="seg'+(ex.us?" us":"")+'" style="left:0%;width:'+(second/1440*100).toFixed(2)+'%"></span>';
-      }
-      var nowLine=isToday?'<span class="nowline" style="left:'+(nowMin/1440*100).toFixed(2)+'%"></span>':'';
-      return '<div class="tlrow"><div class="name">'+ex.code+'<small>'+ex.city+'</small></div><div class="track">'+segs+nowLine+'</div></div>';
-    }).join("");
-    var lab=document.getElementById("ticklab");
-    lab.innerHTML=[0,6,12,18,24].map(function(h){return '<span style="left:'+(h/24*100)+'%">'+pad(h)+':00</span>';}).join("");
-    document.getElementById("tlDate").textContent=sel.ymd+(isToday?" · white line = now":(isToday?"":" · session hours in your timezone"));
-  }
-  // ---------- holidays ----------
-  function renderHolidays(){
-    var sel=selectedYmd();
-    var hs=usHolidays(sel.y);
-    var holMap={};hs.forEach(function(h){holMap[h.ymd]=h.name;});
-    var early=earlyCloses(sel.y,holMap);
-    var listEl=document.getElementById("hollist");
-    listEl.innerHTML=hs.map(function(h){
-      var dt=new Date(Date.UTC(h.y,h.m-1,h.d));
-      var wd=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getUTCDay()];
-      return '<div class="holitem'+(h.ymd===sel.ymd?" sel":"")+'"><span class="d">'+wd+' '+pad(h.m)+'/'+pad(h.d)+'</span><span class="n">'+h.name+'</span><span class="tag">'+(h.ymd===sel.ymd?"SELECTED":"CLOSED")+'</span></div>';
-    }).join("");
-    document.getElementById("holSub").textContent="NYSE / Nasdaq · "+sel.y+" · observed-date rules applied · closed on these weekdays";
-    var eb=document.getElementById("earlybox");
-    var ebHtml=early.map(function(e){return '<div>'+e.ymd+' · <b>'+e.name+'</b> · early close '+e.close+'</div>';}).join("");
-    ebHtml+='<div style="margin-top:8px">Pre-market opens 04:00 ET · Regular 09:30–16:00 ET · After-hours ends 20:00 ET.</div>';
-    ebHtml+='<div>Selected date <b>'+sel.ymd+'</b>: '+(holMap[sel.ymd]?'US holiday — <b>'+holMap[sel.ymd]+'</b>':'not a US market holiday')+'.</div>';
-    eb.innerHTML=ebHtml;
-  }
-  function tickAll(){
-    tickHero();tickCards();
-  }
-  function fullRender(){
-    renderCards();renderTimeline();renderHolidays();
-  }
-  dateInput.addEventListener("change",function(){fullRender();});
-  document.getElementById("todayBtn").addEventListener("click",function(){
-    dateInput.value=localYmd(new Date());
-    fullRender();
-  });
-  fullRender();tickAll();
-  setInterval(tickAll,1000);
-  setInterval(function(){renderCards();},60000);
+  document.querySelectorAll('[data-copy]').forEach(function(el){el.addEventListener('click',function(){copy(el.getAttribute('data-copy'),el.classList.contains('discord')?'Discord copied: yyexee':'Copied');});});
 
-  var toast=document.getElementById("toast");
-  function showToast(m){toast.textContent=m;toast.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove("show");},1700);}
-  document.getElementById("discordBtn").addEventListener("click",function(){
-    function done(){showToast("Copied Discord: yyexee");}
-    function fallback(){var ta=document.createElement("textarea");ta.value="yyexee";ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}ta.remove();done();}
-    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("yyexee").then(done,fallback);}else{fallback();}}catch(e){fallback();}
+  var leftData=[
+    {name:'📁 reports',size:'dir'},
+    {name:'📁 invoices',size:'dir'},
+    {name:'📄 budget-2026.xlsx',size:'48 KB'},
+    {name:'📄 deck-final.pptx',size:'6.2 MB'},
+    {name:'🗜 archive.zip',size:'1.1 MB'}
+  ];
+  var rightData=[
+    {name:'📁 snapshots',size:'dir'},
+    {name:'📄 notes.md',size:'2 KB'}
+  ];
+  var left=[].concat(leftData),right=[].concat(rightData);
+  var sel=-1;
+  var leftEl=document.getElementById('left'),rightEl=document.getElementById('right'),
+      lft=document.getElementById('lft'),rft=document.getElementById('rft'),
+      copyBtn=document.getElementById('copyBtn'),resetBtn=document.getElementById('resetBtn'),
+      jobsEl=document.getElementById('jobs'),qstat=document.getElementById('qstat'),qcount=document.getElementById('qcount'),qbar=document.getElementById('qbar');
+  var jobs=[];
+  function render(){
+    leftEl.innerHTML='';
+    left.forEach(function(f,i){
+      var r=document.createElement('div');
+      r.className='row'+(i===sel?' sel':'');
+      r.innerHTML='<span class="nm">'+f.name+'</span><span class="sz">'+f.size+'</span>';
+      r.addEventListener('click',function(){sel=i;render();});
+      leftEl.appendChild(r);
+    });
+    rightEl.innerHTML='';
+    right.forEach(function(f){
+      var r=document.createElement('div');
+      r.className='row';
+      r.innerHTML='<span class="nm">'+f.name+'</span><span class="sz">'+f.size+'</span>';
+      rightEl.appendChild(r);
+    });
+    lft.textContent=left.length+' items';
+    rft.textContent=right.length+' items';
+  }
+  function addJob(name){
+    jobs.push(name);
+    jobsEl.innerHTML='';
+    jobs.forEach(function(j){
+      var d=document.createElement('div');
+      d.className='job';
+      d.textContent='✓ '+j;
+      jobsEl.appendChild(d);
+    });
+    qcount.textContent=jobs.length+' jobs';
+  }
+  copyBtn.addEventListener('click',function(){
+    if(sel<0){say('Pick a file on the left first');return;}
+    var f=left[sel];
+    if(f.size==='dir'){say('Folders: enter the folder first');return;}
+    right.push({name:f.name,size:f.size});
+    left.splice(sel,1);sel=-1;
+    render();
+    addJob(f.name+' → D:\\Projects\\backup');
+    qstat.textContent='streaming async';
+    qbar.style.width='0%';
+    requestAnimationFrame(function(){qbar.style.width=Math.min(100,jobs.length*32)+'%';});
   });
+  resetBtn.addEventListener('click',function(){
+    left=[].concat(leftData);right=[].concat(rightData);sel=-1;jobs=[];jobsEl.innerHTML='';
+    qstat.textContent='idle';qcount.textContent='0 jobs';qbar.style.width='0%';
+    render();
+  });
+  render();
 })();
 </script>
-<div id="grp-pills" style="position:fixed;top:12px;right:16px;z-index:9999;display:flex;gap:8px;font-family:-apple-system,Segoe UI,sans-serif"><a href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer" aria-label="Telegram group DHSpojia" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#26A5E4;color:#fff;font-size:12px;font-weight:700;text-decoration:none">群组 DHSpojia</a><a href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer" aria-label="Telegram channel YYshentou" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:700;text-decoration:none">频道 YYshentou</a></div>
 </body>
 </html>
