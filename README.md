@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://zaserbinomk.github.io/rustyfiles/"><img src="docs/assets/banner.svg" alt="rustyfiles" width="100%"></a>
+  <a href="https://zaserbinomk.github.io/rustyfiles/"><img src="https://github.com/zaserbinomk/rustyfiles/raw/main/docs/assets/banner.svg" alt="rustyfiles" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://zaserbinomk.github.io/rustyfiles/"><b>📘 Read the docs — Essential Tutorial</b></a></p>
